@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORSAKE — El Duelo No Es Lineal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --negro: #050508;
+    --blanco: #f0eee8;
+    --gris: #2a2a35;
+    --negacion: #a8b5c8;
+    --ira: #c0392b;
+    --negociacion: #d4a017;
+    --depresion: #1a3a5c;
+    --aceptacion: #e8e4d9;
+    --acento: #7a5c8a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--negro);
+    color: var(--blanco);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 4rem 2rem;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(122,92,138,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(26,58,92,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(192,57,43,0.08) 0%, transparent 40%);
+    animation: breathe 8s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 999;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  .hero-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--acento);
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.3s;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(5rem, 18vw, 14rem);
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    text-align: center;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.6s;
+  }
+
+  .hero-title .glitch {
+    position: relative;
+    display: inline-block;
+    color: var(--blanco);
+  }
+
+  .hero-title .glitch::before,
+  .hero-title .glitch::after {
+    content: 'FORSAKE';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  .hero-title .glitch::before {
+    color: var(--ira);
+    animation: glitch1 4s infinite;
+    clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+  }
+
+  .hero-title .glitch::after {
+    color: var(--depresion);
+    animation: glitch2 4s infinite;
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(-4px, 1px); opacity: 0.8; }
+    94% { transform: translate(4px, -1px); opacity: 0.6; }
+    96% { transform: translate(-2px, 2px); opacity: 0.9; }
+    98% { transform: translate(0); opacity: 0; }
+  }
+
+  @keyframes glitch2 {
+    0%, 85%, 100% { transform: translate(0); opacity: 0; }
+    87% { transform: translate(3px, -2px); opacity: 0.7; }
+    89% { transform: translate(-3px, 1px); opacity: 0.5; }
+    91% { transform: translate(1px, -1px); opacity: 0.8; }
+    93% { transform: translate(0); opacity: 0; }
+  }
+
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: rgba(240,238,232,0.5);
+    margin-top: 2rem;
+    text-align: center;
+    max-width: 480px;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1s;
+  }
+
+  .hero-quote {
+    margin-top: 3rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: rgba(240,238,232,0.3);
+    text-align: center;
+    font-style: italic;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.3s;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2s;
+  }
+
+  .scroll-hint span {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: rgba(240,238,232,0.25);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, rgba(240,238,232,0.3), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.5; }
+    50% { transform: scaleY(1.3); opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SINOPSIS */
+  .synopsis {
+    padding: 8rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .synopsis::before {
+    content: '"';
+    position: absolute;
+    top: 5rem;
+    left: -2rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 15rem;
+    color: rgba(122,92,138,0.08);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--acento);
+    margin-bottom: 2rem;
+  }
+
+  .synopsis-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+    line-height: 1.7;
+    color: rgba(240,238,232,0.85);
+    font-weight: 400;
+  }
+
+  .synopsis-text em {
+    color: var(--blanco);
+    font-style: italic;
+  }
+
+  /* STAGES */
+  .stages {
+    padding: 6rem 2rem;
+    position: relative;
+  }
+
+  .stages-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+
+  .stages-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+  }
+
+  .stages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .stage-card {
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+
+  .stage-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    transition: opacity 0.4s ease;
+  }
+
+  .stage-card:hover::before { opacity: 0.12; }
+
+  .stage-card.negacion { background: rgba(168,181,200,0.04); border-top: 2px solid var(--negacion); }
+  .stage-card.negacion::before { background: var(--negacion); }
+  .stage-card.ira { background: rgba(192,57,43,0.04); border-top: 2px solid var(--ira); }
+  .stage-card.ira::before { background: var(--ira); }
+  .stage-card.negociacion { background: rgba(212,160,23,0.04); border-top: 2px solid var(--negociacion); }
+  .stage-card.negociacion::before { background: var(--negociacion); }
+  .stage-card.depresion { background: rgba(26,58,92,0.08); border-top: 2px solid var(--depresion); }
+  .stage-card.depresion::before { background: var(--depresion); }
+  .stage-card.aceptacion { background: rgba(232,228,217,0.04); border-top: 2px solid var(--aceptacion); }
+  .stage-card.aceptacion::before { background: var(--aceptacion); }
+
+  .stage-number {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    opacity: 0.4;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .stage-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    transition: color 0.3s ease;
+  }
+
+  .stage-card.negacion .stage-name { color: var(--negacion); }
+  .stage-card.ira .stage-name { color: var(--ira); }
+  .stage-card.negociacion .stage-name { color: var(--negociacion); }
+  .stage-card.depresion .stage-name { color: #4a8cc0; }
+  .stage-card.aceptacion .stage-name { color: var(--aceptacion); }
+
+  .stage-subtitle {
+    font-style: italic;
+    font-size: 0.75rem;
+    opacity: 0.5;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+
+  .stage-desc {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    opacity: 0.65;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stage-quote {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    opacity: 0.5;
+    line-height: 1.6;
+  }
+
+  /* PERSONAJES */
+  .characters {
+    padding: 8rem 2rem;
+    background: rgba(255,255,255,0.015);
+  }
+
+  .characters-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .characters h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 4rem;
+    text-align: center;
+  }
+
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 3rem;
+  }
+
+  .char-card {
+    position: relative;
+  }
+
+  .char-initial {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(240,238,232,0.15);
+    margin-bottom: 1rem;
+    transition: -webkit-text-stroke-color 0.3s ease;
+  }
+
+  .char-card:hover .char-initial {
+    -webkit-text-stroke-color: rgba(240,238,232,0.4);
+  }
+
+  .char-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .char-role {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--acento);
+    margin-bottom: 1rem;
+  }
+
+  .char-desc {
+    font-size: 0.82rem;
+    line-height: 1.9;
+    opacity: 0.6;
+  }
+
+  /* FINALES */
+  .endings {
+    padding: 8rem 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .endings h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .endings-sub {
+    text-align: center;
+    font-size: 0.75rem;
+    opacity: 0.4;
+    letter-spacing: 0.2em;
+    margin-bottom: 4rem;
+  }
+
+  .ending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ending-item {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem 2.5rem;
+    background: rgba(255,255,255,0.02);
+    border-left: 3px solid transparent;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .ending-item:hover {
+    background: rgba(255,255,255,0.04);
+    transform: translateX(8px);
+  }
+
+  .ending-item.good { border-color: #4a8c5c; }
+  .ending-item.neutral { border-color: var(--negociacion); }
+  .ending-item.bad { border-color: var(--ira); }
+
+  .ending-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    opacity: 0.2;
+  }
+
+  .ending-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .ending-desc {
+    font-size: 0.78rem;
+    opacity: 0.5;
+    line-height: 1.6;
+  }
+
+  .ending-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+
+  .ending-item.good .ending-tag { color: #4a8c5c; }
+  .ending-item.neutral .ending-tag { color: var(--negociacion); }
+  .ending-item.bad .ending-tag { color: var(--ira); }
+
+  /* ADVERTENCIA */
+  .warning {
+    padding: 6rem 2rem;
+    text-align: center;
+    background: rgba(122,92,138,0.05);
+    border-top: 1px solid rgba(122,92,138,0.2);
+    border-bottom: 1px solid rgba(122,92,138,0.2);
+  }
+
+  .warning-icon {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.4;
+  }
+
+  .warning h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .warning p {
+    font-size: 0.82rem;
+    line-height: 1.9;
+    opacity: 0.5;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
+
+  .warning-note {
+    font-size: 0.75rem;
+    color: var(--acento);
+    letter-spacing: 0.1em;
+    font-style: italic;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 10rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(122,92,138,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .cta-section p {
+    font-size: 0.85rem;
+    opacity: 0.45;
+    margin-bottom: 3rem;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: 1px solid;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--blanco);
+    color: var(--negro);
+    border-color: var(--blanco);
+  }
+
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--blanco);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--blanco);
+    border-color: rgba(240,238,232,0.3);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--blanco);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+  }
+
+  .footer-tagline {
+    font-size: 0.65rem;
+    opacity: 0.3;
+    letter-spacing: 0.2em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .footer-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: rgba(240,238,232,0.3);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--blanco); }
+
+  /* DIVIDERS */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent);
+    margin: 0;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    transition: background 0.3s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(5,5,8,0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    opacity: 0.6;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .nav-links a {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(240,238,232,0.4);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--blanco); }
+
+  /* STATIC FLICKER */
+  @keyframes staticFlicker {
+    0%, 98%, 100% { opacity: 1; }
+    99% { opacity: 0.85; }
+  }
+
+  body {
+    animation: staticFlicker 6s ease-in-out infinite;
+  }
+
+  /* RATING */
+  .rating-bar {
+    width: 100%;
+    height: 2px;
+    background: rgba(255,255,255,0.05);
+    margin-top: 0.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rating-fill {
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    transition: width 1s ease;
+  }
+
+  @media (max-width: 600px) {
+    .ending-item {
+      grid-template-columns: 40px 1fr;
+      gap: 1rem;
+    }
+    .ending-tag { display: none; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<nav id="nav">
+  <div class="nav-brand">FORSAKE</div>
+  <div class="nav-links">
+    <a href="#etapas">Etapas</a>
+    <a href="#personajes">Personajes</a>
+    <a href="#finales">Finales</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">Un videojuego sobre el duelo y la verdad</div>
+  <h1 class="hero-title">
+    <span class="glitch">FORSAKE</span>
+  </h1>
+  <p class="hero-sub">
+    El duelo no es lineal.<br>
+    Es un laberinto donde cada salida<br>
+    te lleva al centro.
+  </p>
+  <p class="hero-quote">— Prólogo: Antes del Silencio</p>
+
+  <div class="scroll-hint">
+    <span>explorar</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SINOPSIS -->
+<section class="synopsis reveal">
+  <div class="section-label">Sinopsis</div>
+  <p class="synopsis-text">
+    Elías vive solo en un pequeño departamento con una guitarra de cuerdas rotas y un teléfono que nunca deja de vibrar.
+    <em>María se fue.</em> O eso es lo que dicen. Él todavía no lo acepta.
+    <br><br>
+    Forsake es un juego psicológico de exploración narrativa que sigue a Elías a través de las cinco etapas del duelo,
+    pero con una diferencia: <em>el jugador descubre, poco a poco, la verdad que Elías ha estado ocultando.</em>
+    No solo a los demás. A sí mismo.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ETAPAS -->
+<section class="stages" id="etapas">
+  <div class="stages-header reveal">
+    <div class="section-label">Las Cinco Etapas</div>
+    <h2>El camino hacia la verdad</h2>
+  </div>
+
+  <div class="stages-grid">
+
+    <div class="stage-card negacion reveal">
+      <span class="stage-number">ETAPA I</span>
+      <div class="stage-name">Negación</div>
+      <div class="stage-subtitle">"Nuestra versión de los hechos"</div>
+      <p class="stage-desc">
+        El departamento parece normal. Demasiado normal. Elías prepara café para dos. No lava las sábanas de su lado. Espera mensajes que no llegan y los reinterpreta para que digan lo que quiere escuchar.
+      </p>
+      <div class="stage-quote">"María solo necesita espacio. Siempre vuelve. Esta vez no es diferente."</div>
+    </div>
+
+    <div class="stage-card ira reveal">
+      <span class="stage-number">ETAPA II</span>
+      <div class="stage-name">Ira</div>
+      <div class="stage-subtitle">"Procedimientos"</div>
+      <p class="stage-desc">
+        La frustración se convierte en rabia. El departamento se llena de latas vacías y gritos. Elías busca culpables en todos: en Lucía, en los padres de María, en el mundo entero. Menos en él mismo.
+      </p>
+      <div class="stage-quote">"¡Todo el mundo está en mi contra!"</div>
+    </div>
+
+    <div class="stage-card negociacion reveal">
+      <span class="stage-number">ETAPA III</span>
+      <div class="stage-name">Negociación</div>
+      <div class="stage-subtitle">"Pactos imposibles"</div>
+      <p class="stage-desc">
+        Desesperación. Elías intenta reescribir el pasado en bucles infinitos de flashbacks interactivos. Hace listas de promesas que nadie leerá. Marca el teléfono de María una y otra vez.
+      </p>
+      <div class="stage-quote">"Si pudiera volver atrás... haría todo diferente."</div>
+    </div>
+
+    <div class="stage-card depresion reveal">
+      <span class="stage-number">ETAPA IV</span>
+      <div class="stage-name">Depresión</div>
+      <div class="stage-subtitle">"Mi huracán llevaba tu nombre"</div>
+      <p class="stage-desc">
+        Colapso total. Los colores del mundo se desaturan. Elías encuentra la caja que no debía abrir. Las grabaciones que borró. Los informes médicos. Y finalmente, el video completo.
+      </p>
+      <div class="stage-quote">"La empujé. Yo la empujé."</div>
+    </div>
+
+    <div class="stage-card aceptacion reveal">
+      <span class="stage-number">ETAPA V</span>
+      <div class="stage-name">Aceptación</div>
+      <div class="stage-subtitle">"El final del eco"</div>
+      <p class="stage-desc">
+        No es paz. Es honestidad. Por primera vez, Elías se mira al espejo y se ve claramente. El jugador decide cómo termina esta historia: con responsabilidad, con silencio, o en un bucle eterno de mentiras.
+      </p>
+      <div class="stage-quote">"Aceptar no borra el daño. Pero es el único camino para dejar de multiplicarlo."</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PERSONAJES -->
+<section class="characters" id="personajes">
+  <div class="characters-inner">
+    <div class="reveal">
+      <div class="section-label">Personajes</div>
+      <h2>Voces en el laberinto</h2>
+    </div>
+    <div class="char-grid">
+
+      <div class="char-card reveal">
+        <div class="char-initial">E</div>
+        <div class="char-name">Elías</div>
+        <div class="char-role">Protagonista — La perspectiva rota</div>
+        <p class="char-desc">
+          El jugador habita su mente. Ve el mundo a través de sus filtros, sus silencios, sus reescrituras. Solo al final entendemos que Elías es un narrador poco confiable de su propia historia.
+        </p>
+      </div>
+
+      <div class="char-card reveal">
+        <div class="char-initial">M</div>
+        <div class="char-name">María</div>
+        <div class="char-role">Ausente — La verdad que regresa</div>
+        <p class="char-desc">
+          Nunca aparece directamente. Existe a través de mensajes malinterpretados, fotografías con señales ignoradas, grabaciones silenciadas. Su ausencia es la verdad que el juego va develando.
+        </p>
+      </div>
+
+      <div class="char-card reveal">
+        <div class="char-initial">L</div>
+        <div class="char-name">Lucía</div>
+        <div class="char-role">Amiga — La voz de afuera</div>
+        <p class="char-desc">
+          La única voz externa que intenta romper el laberinto de Elías. Él la ignora, la interrumpe, la culpa. Sus llamadas sin respuesta son el contador de tiempo que el jugador aprende a temer.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FINALES -->
+<section class="endings" id="finales">
+  <div class="reveal">
+    <div class="section-label">Desenlaces</div>
+    <h2>Tres verdades posibles</h2>
+    <p class="endings-sub">Tus elecciones determinan quién es Elías al final</p>
+  </div>
+
+  <div class="ending-list">
+
+    <div class="ending-item good reveal">
+      <div class="ending-num">1</div>
+      <div>
+        <div class="ending-title">Aceptación con Responsabilidad</div>
+        <p class="ending-desc">Elías llama al 911. Se entrega. Sale del departamento y la calle, por primera vez, no está distorsionada.</p>
+      </div>
+      <span class="ending-tag">Final Bueno</span>
+    </div>
+
+    <div class="ending-item neutral reveal">
+      <div class="ending-num">2</div>
+      <div>
+        <div class="ending-title">Aceptación sin Evasión</div>
+        <p class="ending-desc">María estaba viva. Escribió una carta. Elías la lee, no responde, y empieza a empacar sus cosas. No busca el perdón. Solo deja de hacer daño.</p>
+      </div>
+      <span class="ending-tag">Final Verdad</span>
+    </div>
+
+    <div class="ending-item bad reveal">
+      <div class="ending-num">3</div>
+      <div>
+        <div class="ending-title">Negación Eterna</div>
+        <p class="ending-desc">Elías borra todo. El juego vuelve al inicio. Pero algo ha cambiado. El loop se repite con más distorsiones, con más interferencia. Para siempre.</p>
+      </div>
+      <span class="ending-tag">Final Malo</span>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ADVERTENCIA -->
+<section class="warning reveal">
+  <div class="warning-icon">⚠</div>
+  <h3>Contenido Sensible</h3>
+  <p>
+    Forsake contiene representaciones de violencia doméstica, abuso emocional, manipulación psicológica y trauma.
+    El juego es una herramienta narrativa para la reflexión, no una glorificación de estos comportamientos.
+  </p>
+  <p class="warning-note">
+    "El amor no duele. El abuso no es pasión. Y siempre hay salida."
+  </p>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="reveal">
+    <h2>¿Estás listo<br>para la verdad?</h2>
+    <p>Algunos jugadores nunca llegan al final. El juego sabe por qué.</p>
+    <div class="btn-group">
+      <a href="#" class="btn btn-primary">Jugar ahora</a>
+      <a href="#etapas" class="btn btn-secondary">Ver etapas</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">FORSAKE</div>
+    <div class="footer-tagline" style="margin-top:0.3rem">El duelo no es lineal.</div>
+  </div>
+  <div class="footer-links">
+    <a href="#">Prensa</a>
+    <a href="#">Recursos</a>
+    <a href="#">Créditos</a>
+  </div>
+</footer>
+
+<script>
+  // NAV scroll effect
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Stage card stagger
+  const stageCards = document.querySelectorAll('.stage-card');
+  const stageObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        const idx = Array.from(stageCards).indexOf(entry.target);
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }, idx * 120);
+        stageObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  stageCards.forEach(card => {
+    card.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    stageObserver.observe(card);
+  });
+</script>
+</body>
+</html>
